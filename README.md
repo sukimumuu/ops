@@ -1,58 +1,145 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Mihom
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Mihom adalah platform properti yang menghubungkan pencari dan pemilik properti. Pengguna dapat mencari listing jual atau sewa, melihat detail dan profil pemilik, menyimpan properti, serta mengajukan jadwal survei. Setelah pembeli menyatakan minat, transaksi dilanjutkan lewat temu PPAT, uang muka, pengecekan legalitas, pelunasan escrow, penandatanganan AJB, pencairan dana, dan balik nama sertifikat.
 
-## About Laravel
+## Fitur utama
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+### Publik
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Beranda, daftar properti, detail properti, profil pemilik, halaman tentang, dan kontak.
+- Pencarian listing yang sudah tayang, dengan filter jenis properti, kategori jual atau sewa, rentang harga, serta lokasi.
+- Kalkulator pajak properti untuk estimasi PPh Final penjual (2,5%) dan BPHTB pembeli (5%).
+- Registrasi, login pengguna, dan login terpisah untuk panel.
+- Asisten chatbot untuk mencari properti dan membantu pengisian formulir listing. Percakapan tamu terikat pada session; percakapan pengguna yang sudah login terikat pada akun.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Akun dan listing
 
-## Learning Laravel
+- Profil dengan penggantian kata sandi dan avatar.
+- Verifikasi email memakai kode OTP. Fitur penjual hanya terbuka setelah email terverifikasi.
+- Wizard listing dengan draf, data wilayah (provinsi, kabupaten/kota, kecamatan), unggah foto dan dokumen, serta watermark pada foto.
+- Bantuan AI untuk ekstraksi data listing dan penulisan deskripsi.
+- Pengelolaan properti sendiri, permintaan survei, pencatatan hasil survei, serta rekening tujuan pencairan.
+- Peninjauan listing oleh admin: setujui atau tolak, lalu tugaskan PPAT.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Transaksi
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Setelah survei selesai dan pembeli memilih untuk melanjutkan, alur pembelian terdiri dari tujuh tahap:
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+1. Jadwal temu PPAT.
+2. Pembayaran uang muka (DP) ke virtual account.
+3. Pengecekan legalitas BPN dan validasi pajak oleh PPAT.
+4. Pelunasan properti ke escrow.
+5. Penjadwalan dan penandatanganan Akta Jual Beli (AJB), termasuk unggah bukti.
+6. Pencairan escrow oleh admin: catat transfer, lalu konfirmasi.
+7. Balik nama sertifikat, dengan unggah tanda terima BPN oleh PPAT.
 
-## Agentic Development
+Pembeli dapat mengikuti properti tersimpan, jadwal survei, transaksi escrow, dan properti yang dibeli. Penjual mengikuti transaksi penjualan. Notifikasi dalam aplikasi didukung notifikasi browser (Web Push).
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### Panel operasional
+
+- **User** dapat bertindak sebagai pembeli dan penjual, sesuai izin yang dimiliki.
+- **PPAT** mengelola antrian klien, validasi dokumen, jadwal temu dan AJB, serta tanda terima BPN.
+- **Admin** mengelola pengguna, meninjau listing, memantau transaksi dan escrow, serta melihat audit log.
+- **Superadmin** memiliki seluruh izin, termasuk manajemen pengguna, konfigurasi peran dan permission, master data properti, dan audit log.
+
+Akun yang dinonaktifkan tidak dapat melanjutkan sesi. Peran lama `Buyer` dan `Seller` digabung ke peran `User` saat seeder dijalankan.
+
+## Tech stack
+
+- **Backend:** PHP 8.3+, Laravel 13, Eloquent ORM.
+- **Database:** SQLite sebagai konfigurasi bawaan. Koneksi lain dapat diatur lewat konfigurasi Laravel.
+- **Frontend:** Blade, Tailwind CSS 4, Vite 8, JavaScript, dan Alpine.js.
+- **Akses dan peran:** Spatie Laravel Permission.
+- **AI:** Groq API untuk chatbot dan fitur berbantuan AI.
+- **Pembayaran:** Xendit (virtual account) untuk DP dan pelunasan escrow. Persentase DP bawaan adalah 10%.
+- **Email:** SMTP untuk pengiriman kode verifikasi email.
+- **Notifikasi browser:** Web Push dengan kunci VAPID.
+- **Pemrosesan gambar:** Intervention Image.
+- **Pengujian:** Pest 5 dan Pest Laravel.
+
+## Persyaratan
+
+- PHP **8.3 atau lebih baru** dengan ekstensi PHP yang dibutuhkan Laravel.
+- Composer.
+- Node.js **20.19+ atau 22.12+** dan npm.
+- Git.
+
+## Instalasi lokal
+
+1. Clone repository lalu masuk ke folder project:
+
+   ```bash
+   git clone <URL_REPOSITORY>
+   cd ops
+   ```
+
+2. Jalankan skrip setup yang tersedia di Composer:
+
+   ```bash
+   composer run setup
+   ```
+
+   Skrip ini memasang dependensi PHP, membuat `.env` dari `.env.example` jika belum ada, membuat application key, menjalankan migrasi database, memasang dependensi frontend, dan membangun aset. Konfigurasi bawaan menggunakan SQLite di `database/database.sqlite`.
+
+3. Ubah `APP_NAME` di `.env` menjadi `Mihom` jika perlu, lalu atur integrasi di bagian [Konfigurasi integrasi](#konfigurasi-integrasi).
+
+4. Jalankan aplikasi dan proses development:
+
+   ```bash
+   composer run dev
+   ```
+
+   Perintah ini menjalankan server Laravel, queue listener, dan Vite. Buka alamat lokal yang ditampilkan oleh server (biasanya `http://localhost:8000`).
+
+### Data demo
+
+Untuk mengisi peran, permission, dan akun demo di database lokal:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+php artisan db:seed
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Seeder membuat akun demo dengan kredensial bawaan yang ditentukan di `database/seeders/DatabaseSeeder.php`. Gunakan hanya untuk development lokal; jangan gunakan atau jalankan data kredensial demo di production.
 
-## Contributing
+## Konfigurasi integrasi
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Fitur inti dapat dijalankan dengan konfigurasi lokal bawaan. Integrasi berikut memerlukan konfigurasi tambahan:
 
-## Code of Conduct
+- **Chatbot dan fitur AI:** isi `GROQ_API_KEY`. Model dapat diubah melalui `GROQ_CHAT_MODEL`; nilai default-nya `qwen/qwen3.8-27b`.
+- **Verifikasi email:** isi `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, dan `MAIL_FROM_NAME`. Tanpa SMTP yang valid, kode OTP tidak terkirim dan fitur penjual tetap terkunci.
+- **Notifikasi browser:** buat pasangan kunci dengan `php artisan webpush:generate-vapid-keys`, lalu isi `WEBPUSH_VAPID_PUBLIC_KEY`, `WEBPUSH_VAPID_PRIVATE_KEY`, dan `WEBPUSH_VAPID_SUBJECT`.
+- **Pembayaran Xendit:** atur `XENDIT_ENVIRONMENT` ke `sandbox` atau `production`, lalu isi secret key dan webhook token yang sesuai (`XENDIT_SANDBOX_*` atau `XENDIT_PRODUCTION_*`). Kanal virtual account bawaan adalah `BNI` (`XENDIT_DP_VA_CHANNEL_CODE`) dengan masa berlaku 24 jam (`XENDIT_DP_VA_EXPIRY_HOURS`). Persentase DP diatur lewat `MIHOM_DP_PERCENTAGE`. Webhook pembayaran diterima di `POST /api/v2/webhooks/xendit`.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Setelah mengubah konfigurasi environment, bersihkan cache konfigurasi jika sebelumnya pernah di-cache:
 
-## Security Vulnerabilities
+```bash
+php artisan config:clear
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Pengujian dan build
 
-## License
+Jalankan pengujian:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+php artisan test
+```
+
+Bangun aset frontend untuk deployment:
+
+```bash
+npm run build
+```
+
+## Dokumentasi API chatbot
+
+Spesifikasi OpenAPI untuk endpoint chatbot tersedia di [`docs/chatbot-api.openapi.yaml`](docs/chatbot-api.openapi.yaml). Endpoint aplikasi adalah `POST /api/chat`. Endpoint ini memakai session Laravel dan token CSRF, bukan bearer token, dan dibatasi 10 permintaan per menit per alamat IP.
+
+## Struktur direktori
+
+- `app/` — controller, model, policy, service, dan komponen aplikasi.
+- `routes/` — definisi route web, API, dan console.
+- `resources/` — tampilan Blade, CSS, dan JavaScript.
+- `database/` — migrasi, factory, dan seeder.
+- `public/` — aset publik.
+- `tests/` — pengujian fitur dan unit.
+- `docs/` — spesifikasi API.
